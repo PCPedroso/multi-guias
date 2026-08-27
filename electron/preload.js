@@ -13,5 +13,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   showPane: (paneId) => ipcRenderer.send('show-pane', { paneId }),
   onUrlChanged: (callback) => ipcRenderer.on('pane-url-changed', (e, data) => callback(data)),
   onTitleChanged: (callback) => ipcRenderer.on('pane-title-changed', (e, data) => callback(data)),
-  onLoadingChanged: (callback) => ipcRenderer.on('pane-loading-changed', (e, data) => callback(data))
+  onLoadingChanged: (callback) => ipcRenderer.on('pane-loading-changed', (e, data) => callback(data)),
+  setMuted: (paneId, muted) => ipcRenderer.send('pane-set-muted', { paneId, muted }),
+  setGlobalMute: (muted) => ipcRenderer.send('global-set-muted', { muted }),
+  onAudioStateChanged: (callback) => ipcRenderer.on('pane-audio-state-changed', (e, data) => callback(data))
 });

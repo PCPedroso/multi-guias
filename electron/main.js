@@ -58,6 +58,12 @@ function createPaneView(id) {
   view.webContents.on('did-stop-loading', () => {
     mainWindow?.webContents.send('pane-loading-changed', { paneId: id, loading: false });
   });
+  view.webContents.on('media-started-playing', () => {
+    mainWindow?.webContents.send('pane-audio-state-changed', { paneId: id, isPlaying: true });
+  });
+  view.webContents.on('media-paused', () => {
+    mainWindow?.webContents.send('pane-audio-state-changed', { paneId: id, isPlaying: false });
+  });
 
   return view;
 }
@@ -266,6 +272,22 @@ ipcMain.on('pane-go-forward', (event, { paneId }) => {
   if (view && view.webContents.canGoForward()) {
     view.webContents.goForward();
   }
+});
+
+ipcMain.on('pane-set-muted', (event, { paneId, muted }) => {
+  const view = paneViews[paneId];
+  if (view) {
+    view.webContents.setAudioMuted(!!muted);
+  }
+});
+
+ipcMain.on('global-set-muted', (event, { muted }) => {
+  [1, 2, 3].forEach(id => {
+    const view = paneViews[id];
+    if (view) {
+      view.webContents.setAudioMuted(!!muted);
+    }
+  });
 });
 
 // Inicialização do Electron

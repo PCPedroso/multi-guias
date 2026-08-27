@@ -80,7 +80,8 @@ export const Storage = {
     }
     return {
       theme: 'theme-dark',
-      defaultSearchEngine: 'duckduckgo'
+      defaultSearchEngine: 'duckduckgo',
+      isGlobalMuted: false
     };
   },
 

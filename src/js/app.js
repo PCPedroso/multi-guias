@@ -8,6 +8,7 @@ class MultiGuiasApp {
     this.state = Storage.getCurrentState();
     this.settings = Storage.getSettings();
     this.maximizedPaneId = null;
+    this.isGlobalMuted = !!this.settings.isGlobalMuted;
 
     this.diagnostics = new ConflictDiagnostics(this);
     this.initElements();
@@ -16,6 +17,8 @@ class MultiGuiasApp {
     this.applyTheme(this.settings.theme || 'theme-dark');
     this.applyLayout(this.state.layout, false);
     this.loadSavedPanes();
+    this.updateMasterMuteUI();
+    if (this.isGlobalMuted) { this.toggleGlobalMute(true); }
     this.renderWorkspacesList();
   }
 
@@ -43,6 +46,9 @@ class MultiGuiasApp {
       speedDialEl: document.getElementById(`pane-${id}-speed-dial`),
       progressBar: document.querySelector(`#pane-${id} .pane-progress-bar`),
       clearBtn: document.querySelector(`#pane-${id} .btn-clear-url`),
+      muteBtn: document.getElementById(`pane-${id}-mute`),
+      isMuted: false,
+      isPlayingAudio: false,
       history: [],
       historyIndex: -1,
       currentUrl: ''
@@ -71,6 +77,10 @@ class MultiGuiasApp {
         if (pane && title) {
           pane.titleEl.textContent = title.length > 25 ? title.substring(0, 25) + '...' : title;
         }
+      });
+
+      window.electronAPI.onAudioStateChanged(({ paneId, isPlaying }) => {
+        this.handleAudioStateChanged(paneId, isPlaying);
       });
 
       window.electronAPI.onLoadingChanged(({ paneId, loading }) => {
@@ -323,6 +333,12 @@ class MultiGuiasApp {
     paneEl.querySelector('.btn-maximize-pane').addEventListener('click', () => {
       this.toggleMaximizePane(pane.id);
     });
+
+    if (pane.muteBtn) {
+      pane.muteBtn.addEventListener('click', () => {
+        this.togglePaneMute(pane);
+      });
+    }
 
     // Botão flutuante de recarregar no canto superior direito
     const floatingReload = paneEl.querySelector('.pane-floating-reload');
@@ -716,6 +732,14 @@ class MultiGuiasApp {
     });
 
     // Equalizar
+    // Master Mute Global
+    const btnMasterMute = document.getElementById('btn-master-mute');
+    if (btnMasterMute) {
+      btnMasterMute.addEventListener('click', () => {
+        this.toggleGlobalMute();
+      });
+    }
+
     const btnEqualize = document.getElementById('btn-equalize');
     if (btnEqualize) {
       btnEqualize.addEventListener('click', () => {
@@ -919,6 +943,106 @@ class MultiGuiasApp {
     }
 
     setTimeout(() => this.syncPaneBounds(), 50);
+  }
+
+
+  // =========================================================================
+  // Controle de Áudio & Mute (Global e por Guia)
+  // =========================================================================
+
+  toggleGlobalMute(forceState) {
+    this.isGlobalMuted = typeof forceState === 'boolean' ? forceState : !this.isGlobalMuted;
+    
+    // Atualiza estado no Electron se disponível
+    if (this.isElectron && window.electronAPI?.setGlobalMute) {
+      window.electronAPI.setGlobalMute(this.isGlobalMuted);
+    }
+
+    // Atualiza o estado de todas as guias
+    this.panes.forEach(pane => {
+      pane.isMuted = this.isGlobalMuted;
+      this.updatePaneMuteUI(pane);
+      
+      // Fallback para iframes em modo web
+      if (!this.isElectron && pane.iframeEl) {
+        try {
+          const doc = pane.iframeEl.contentDocument || pane.iframeEl.contentWindow?.document;
+          if (doc) {
+            doc.querySelectorAll('video, audio').forEach(el => { el.muted = this.isGlobalMuted; });
+          }
+        } catch {}
+      }
+    });
+
+    this.updateMasterMuteUI();
+    this.settings.isGlobalMuted = this.isGlobalMuted;
+    Storage.saveSettings(this.settings);
+
+    this.showToast(this.isGlobalMuted ? '🔇 Áudio Silenciado em Todas as Guias' : '🔊 Áudio Ativado em Todas as Guias');
+  }
+
+  setPaneMuted(pane, isMuted) {
+    pane.isMuted = !!isMuted;
+    
+    if (this.isElectron && window.electronAPI?.setMuted) {
+      window.electronAPI.setMuted(pane.id, pane.isMuted);
+    }
+
+    // Fallback para iframes
+    if (!this.isElectron && pane.iframeEl) {
+      try {
+        const doc = pane.iframeEl.contentDocument || pane.iframeEl.contentWindow?.document;
+        if (doc) {
+          doc.querySelectorAll('video, audio').forEach(el => { el.muted = pane.isMuted; });
+        }
+      } catch {}
+    }
+
+    this.updatePaneMuteUI(pane);
+    this.showToast(pane.isMuted ? `🔇 Guia ${pane.id} Silenciada` : `🔊 Guia ${pane.id} com Áudio Ativo`);
+  }
+
+  togglePaneMute(pane) {
+    this.setPaneMuted(pane, !pane.isMuted);
+  }
+
+  handleAudioStateChanged(paneId, isPlaying) {
+    const pane = this.panes.find(p => p.id === paneId);
+    if (pane) {
+      pane.isPlayingAudio = !!isPlaying;
+      if (pane.muteBtn) {
+        pane.muteBtn.classList.toggle('is-playing-audio', pane.isPlayingAudio);
+      }
+      pane.element.classList.toggle('has-audio-playing', pane.isPlayingAudio);
+    }
+  }
+
+  updatePaneMuteUI(pane) {
+    if (!pane.muteBtn) return;
+    const volOn = pane.muteBtn.querySelector('.icon-vol-on');
+    const volOff = pane.muteBtn.querySelector('.icon-vol-off');
+    
+    pane.muteBtn.classList.toggle('is-muted', pane.isMuted);
+    pane.muteBtn.title = pane.isMuted ? `Desmutar Guia ${pane.id}` : `Silenciar Guia ${pane.id}`;
+    
+    if (volOn) volOn.style.display = pane.isMuted ? 'none' : 'block';
+    if (volOff) volOff.style.display = pane.isMuted ? 'block' : 'none';
+  }
+
+  updateMasterMuteUI() {
+    const btn = document.getElementById('btn-master-mute');
+    if (!btn) return;
+    
+    const volOn = btn.querySelector('.icon-vol-on');
+    const volOff = btn.querySelector('.icon-vol-off');
+    const label = document.getElementById('master-mute-label');
+
+    btn.classList.toggle('is-muted-active', this.isGlobalMuted);
+    btn.title = this.isGlobalMuted ? 'Ativar som de todas as guias [Alt + M]' : 'Silenciar todo o áudio de todas as guias [Alt + M]';
+
+    if (volOn) volOn.style.display = this.isGlobalMuted ? 'none' : 'block';
+    if (volOff) volOff.style.display = this.isGlobalMuted ? 'block' : 'none';
+    if (label) label.textContent = this.isGlobalMuted ? 'Silenciado' : 'Som Ativo';
   }
 
   applyTheme(themeName) {
