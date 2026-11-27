@@ -47,8 +47,38 @@ class MultiGuiasApp {
       progressBar: document.querySelector(`#pane-${id} .pane-progress-bar`),
       clearBtn: document.querySelector(`#pane-${id} .btn-clear-url`),
       muteBtn: document.getElementById(`pane-${id}-mute`),
+      zoomToggleBtn: document.getElementById(`pane-${id}-zoom-toggle`),
+      zoomBadgeEl: document.getElementById(`pane-${id}-zoom-badge`),
+      // Elementos do Kick Auto-Chat Emulator Bot
+      kickWrapper: document.getElementById(`pane-${id}-kick-wrapper`),
+      kickBtnGroup: document.getElementById(`pane-${id}-kick-btn-group`),
+      kickBotBtn: document.getElementById(`pane-${id}-kick-bot`),
+      kickGearBtn: document.getElementById(`pane-${id}-kick-gear`),
+      kickMenu: document.getElementById(`pane-${id}-kick-menu`),
+      kickStatusPill: document.getElementById(`pane-${id}-kick-status-pill`),
+      kickMsgInput: document.getElementById(`pane-${id}-kick-msg`),
+      kickWaitInput: document.getElementById(`pane-${id}-kick-wait`),
+      kickMinInput: document.getElementById(`pane-${id}-kick-min`),
+      kickMaxInput: document.getElementById(`pane-${id}-kick-max`),
+      kickStatusBox: document.getElementById(`pane-${id}-kick-status-box`),
+      kickStatusText: document.getElementById(`pane-${id}-kick-status-text`),
+      kickCountdown: document.getElementById(`pane-${id}-kick-countdown`),
+      kickToggleBtn: document.getElementById(`pane-${id}-kick-toggle-btn`),
+      kickTestBtn: document.getElementById(`pane-${id}-kick-test-btn`),
+      cleanViewBtn: document.getElementById(`pane-${id}-clean-view`),
+      // Barra flutuante (Full Screen / Zen Mode)
+      floatingBar: document.getElementById(`pane-${id}-floating-bar`),
+      floatingReloadBtn: document.getElementById(`pane-${id}-floating-reload`),
+      floatingCleanViewBtn: document.getElementById(`pane-${id}-floating-clean-view`),
+      floatingMuteBtn: document.getElementById(`pane-${id}-floating-mute`),
+      floatingZoomBtn: document.getElementById(`pane-${id}-floating-zoom`),
+      isKickBotActive: false,
+      kickBotState: { status: 'idle', nextRunAt: null, sendAt: null },
+      zoomFactor: 1.0,
+      isZoomScrollActive: false,
       isMuted: false,
       isPlayingAudio: false,
+      isCleanViewActive: false,
       history: [],
       historyIndex: -1,
       currentUrl: ''
@@ -68,8 +98,18 @@ class MultiGuiasApp {
           } catch {
             pane.titleEl.textContent = url;
           }
+          this.checkKickBotVisibility(pane);
+          this.resetCleanView(pane); // Desativa Modo Cinema ao navegar
           this.persistState();
         }
+      });
+
+      window.electronAPI.onKickBotStatus((data) => {
+        this.handleKickBotStatus(data);
+      });
+
+      window.electronAPI.onZoomChanged(({ paneId, zoom }) => {
+        this.handleZoomChanged(paneId, zoom);
       });
 
       window.electronAPI.onTitleChanged(({ paneId, title }) => {
@@ -102,13 +142,28 @@ class MultiGuiasApp {
       window.addEventListener('resize', () => this.syncPaneBounds());
     }
 
-    // Renderiza speed dials e menus de presets e monitora diagnósticos
+    // Renderiza speed dials e menus de presets, inicializa Kick Bot e monitora diagnósticos
+    const savedKickSettings = Storage.getKickBotSettings();
     this.panes.forEach(pane => {
       this.diagnostics.monitorPane(pane);
       this.renderSpeedDial(pane);
       this.renderPresetsMenu(pane);
       this.bindPaneEvents(pane);
+
+      // Configuração inicial dos campos do Kick Bot
+      if (pane.kickMsgInput) pane.kickMsgInput.value = savedKickSettings.message || 'gg';
+      if (pane.kickWaitInput) pane.kickWaitInput.value = savedKickSettings.waitBeforeSendSec || 60;
+      if (pane.kickMinInput) pane.kickMinInput.value = savedKickSettings.minIntervalMin || 10;
+      if (pane.kickMaxInput) pane.kickMaxInput.value = savedKickSettings.maxIntervalMin || 12;
+
+      this.bindKickBotEvents(pane);
+      this.checkKickBotVisibility(pane);
+      this.bindCleanViewEvents(pane);
     });
+    // Contador visual contínuo (atualiza a cada 1 segundo os tempos restantes)
+    setInterval(() => {
+      this.updateKickBotCountdowns();
+    }, 1000);
   }
 
   syncPaneBounds() {
@@ -340,14 +395,60 @@ class MultiGuiasApp {
       });
     }
 
-    // Botão flutuante de recarregar no canto superior direito
-    const floatingReload = paneEl.querySelector('.pane-floating-reload');
-    if (floatingReload) {
-      floatingReload.addEventListener('click', (e) => {
+    // Botão Modo Lupa / Zoom com Scroll
+    if (pane.zoomToggleBtn) {
+      pane.zoomToggleBtn.addEventListener('click', () => {
+        this.togglePaneZoomMode(pane);
+      });
+    }
+
+    // Badge Indicador de Zoom (Clique restaura 100%)
+    if (pane.zoomBadgeEl) {
+      pane.zoomBadgeEl.addEventListener('click', () => {
+        this.resetPaneZoom(pane);
+      });
+    }
+
+    // Permite também dar zoom com o scroll do mouse diretamente sobre a barra de navegação da guia!
+    const paneNavbar = paneEl.querySelector('.pane-navbar');
+    if (paneNavbar) {
+      paneNavbar.addEventListener('wheel', (e) => {
+        // Se estiver sobre a barra de navegação, scroll ajusta o zoom diretamente (+5% / -5%)
+        e.preventDefault();
+        const direction = e.deltaY < 0 ? 'in' : 'out';
+        this.adjustPaneZoom(pane, direction);
+      }, { passive: false });
+    }
+
+    // ── Barra flutuante centralizada (Full Screen / Zen Mode) ──────────────
+    // Reload
+    if (pane.floatingReloadBtn) {
+      pane.floatingReloadBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        floatingReload.classList.add('spinning');
-        setTimeout(() => floatingReload.classList.remove('spinning'), 600);
+        pane.floatingReloadBtn.classList.add('spinning');
+        setTimeout(() => pane.floatingReloadBtn.classList.remove('spinning'), 600);
         this.reloadPane(pane);
+      });
+    }
+    // Modo Cinema
+    if (pane.floatingCleanViewBtn) {
+      pane.floatingCleanViewBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleCleanView(pane);
+      });
+    }
+    // Mudo
+    if (pane.floatingMuteBtn) {
+      pane.floatingMuteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.toggleMutePane(pane);
+      });
+    }
+    // Zoom reset
+    if (pane.floatingZoomBtn) {
+      pane.floatingZoomBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.resetPaneZoom(pane);
       });
     }
 
@@ -472,11 +573,14 @@ class MultiGuiasApp {
       pane.iframeEl.src = url;
     }
 
+    this.checkKickBotVisibility(pane);
     this.persistState();
   }
 
   reloadPane(pane) {
     if (pane.currentUrl) {
+      // Regra do Usuário: até mesmo um refresh na página deve sair do zoom
+      this.resetPaneZoom(pane);
       pane.progressBar.classList.add('loading');
       this.diagnostics.log(`Guia ${pane.id}`, 'Reload', `Recarregando URL: ${pane.currentUrl}`);
       if (this.isElectron && window.electronAPI?.reload) {
@@ -489,6 +593,7 @@ class MultiGuiasApp {
   }
 
   showSpeedDial(pane) {
+    this.resetPaneZoom(pane);
     pane.currentUrl = '';
     pane.inputEl.value = '';
     pane.clearBtn.classList.remove('has-text');
@@ -500,6 +605,7 @@ class MultiGuiasApp {
       pane.iframeEl.src = 'about:blank';
       pane.iframeEl.style.display = 'none';
     }
+    this.checkKickBotVisibility(pane);
     this.persistState();
   }
 
@@ -1027,6 +1133,15 @@ class MultiGuiasApp {
     
     if (volOn) volOn.style.display = pane.isMuted ? 'none' : 'block';
     if (volOff) volOff.style.display = pane.isMuted ? 'block' : 'none';
+
+    // Sincroniza ícone na barra flutuante
+    if (pane.floatingMuteBtn) {
+      pane.floatingMuteBtn.classList.toggle('muted', pane.isMuted);
+      const fOn = pane.floatingMuteBtn.querySelector('.icon-vol-on');
+      const fOff = pane.floatingMuteBtn.querySelector('.icon-vol-off');
+      if (fOn) fOn.style.display = pane.isMuted ? 'none' : 'block';
+      if (fOff) fOff.style.display = pane.isMuted ? 'block' : 'none';
+    }
   }
 
   updateMasterMuteUI() {
@@ -1043,6 +1158,347 @@ class MultiGuiasApp {
     if (volOn) volOn.style.display = this.isGlobalMuted ? 'none' : 'block';
     if (volOff) volOff.style.display = this.isGlobalMuted ? 'block' : 'none';
     if (label) label.textContent = this.isGlobalMuted ? 'Silenciado' : 'Som Ativo';
+  }
+
+  // =========================================================================
+  // Controle de Zoom Individual por Guia
+  // =========================================================================
+
+  togglePaneZoomMode(pane) {
+    // Permite alternar zoom via clique ou informa a instrução do gesto
+    this.adjustPaneZoom(pane, 'in');
+    this.showToast(`🔍 Guia ${pane.id}: Dica: Segure o Botão Esquerdo + Scroll para zoom instantâneo!`);
+  }
+
+  adjustPaneZoom(pane, direction) {
+    if (this.isElectron && window.electronAPI?.adjustZoom) {
+      window.electronAPI.adjustZoom(pane.id, direction);
+    } else {
+      // Fallback para iframes em modo web puro
+      const delta = direction === 'in' ? 0.05 : -0.05;
+      let next = Math.round((pane.zoomFactor + delta) * 100) / 100;
+      if (next < 0.3) next = 0.3;
+      if (next > 3.0) next = 3.0;
+      this.handleZoomChanged(pane.id, next);
+    }
+  }
+
+  resetPaneZoom(pane) {
+    if (this.isElectron && window.electronAPI?.resetZoom) {
+      window.electronAPI.resetZoom(pane.id);
+    } else {
+      this.handleZoomChanged(pane.id, 1.0);
+    }
+    this.showToast(`Guia ${pane.id}: Zoom restaurado para 100%`);
+  }
+
+  handleZoomChanged(paneId, zoomFactor) {
+    const pane = this.panes.find(p => p.id === paneId);
+    if (!pane) return;
+
+    pane.zoomFactor = zoomFactor;
+    const percent = Math.round(zoomFactor * 100);
+
+    // Atualiza o badge indicador de zoom
+    if (pane.zoomBadgeEl) {
+      pane.zoomBadgeEl.textContent = `${percent}%`;
+      // Exibe o badge se diferente de 100%
+      if (percent !== 100) {
+        pane.zoomBadgeEl.classList.add('visible');
+      } else {
+        pane.zoomBadgeEl.classList.remove('visible');
+      }
+    }
+
+    // Se estiver em modo web puro (iframe), aplica CSS transform
+    if (!this.isElectron && pane.iframeEl) {
+      if (percent === 100) {
+        pane.iframeEl.style.transform = '';
+        pane.iframeEl.style.width = '100%';
+        pane.iframeEl.style.height = '100%';
+      } else {
+        pane.iframeEl.style.transformOrigin = 'top left';
+        pane.iframeEl.style.transform = `scale(${zoomFactor})`;
+        pane.iframeEl.style.width = `${100 / zoomFactor}%`;
+        pane.iframeEl.style.height = `${100 / zoomFactor}%`;
+      }
+    }
+
+    // Feedback flutuante com percentual
+    this.showToast(`🔍 Guia ${pane.id}: Zoom em ${percent}%`);
+  }
+
+  // =========================================================================
+  // Kick.com Auto-Chat Emulator Bot
+  // =========================================================================
+
+  isKickUrl(url) {
+    if (!url) return false;
+    try {
+      const parsed = new URL(url);
+      return parsed.hostname === 'kick.com' || parsed.hostname.endsWith('.kick.com');
+    } catch {
+      return url.toLowerCase().includes('kick.com');
+    }
+  }
+
+  checkKickBotVisibility(pane) {
+    if (!pane.kickWrapper) return;
+    const onKick = this.isKickUrl(pane.currentUrl);
+    if (onKick) {
+      pane.kickWrapper.style.display = 'inline-flex';
+    } else {
+      pane.kickWrapper.style.display = 'none';
+      pane.kickMenu?.classList.remove('open');
+      if (pane.isKickBotActive) {
+        this.stopKickBot(pane, 'navigated_away');
+      }
+    }
+  }
+
+  bindKickBotEvents(pane) {
+    if (!pane.kickBotBtn || !pane.kickGearBtn) return;
+
+    // Botão principal: liga/desliga com um clique
+    pane.kickBotBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleKickBot(pane);
+    });
+
+    // Botão de engrenagem: abre/fecha o menu de configurações
+    pane.kickGearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.presets-menu, .kick-bot-menu').forEach(m => {
+        if (m !== pane.kickMenu) m.classList.remove('open');
+      });
+      pane.kickMenu?.classList.toggle('open');
+    });
+
+    // Botão de alternar dentro do menu
+    pane.kickToggleBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.toggleKickBot(pane);
+    });
+
+    // Botão de teste dentro do menu
+    pane.kickTestBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.testKickBot(pane);
+    });
+
+    // Salvar configurações ao alterar inputs
+    const saveInputs = () => {
+      const settings = {
+        message: pane.kickMsgInput?.value.trim() || 'gg',
+        waitBeforeSendSec: parseInt(pane.kickWaitInput?.value) || 60,
+        minIntervalMin: parseFloat(pane.kickMinInput?.value) || 10,
+        maxIntervalMin: parseFloat(pane.kickMaxInput?.value) || 12
+      };
+      Storage.saveKickBotSettings(settings);
+
+      // Sincroniza os inputs com as outras guias
+      this.panes.forEach(p => {
+        if (p !== pane) {
+          if (p.kickMsgInput) p.kickMsgInput.value = settings.message;
+          if (p.kickWaitInput) p.kickWaitInput.value = settings.waitBeforeSendSec;
+          if (p.kickMinInput) p.kickMinInput.value = settings.minIntervalMin;
+          if (p.kickMaxInput) p.kickMaxInput.value = settings.maxIntervalMin;
+        }
+      });
+    };
+
+    [pane.kickMsgInput, pane.kickWaitInput, pane.kickMinInput, pane.kickMaxInput].forEach(inp => {
+      inp?.addEventListener('change', saveInputs);
+    });
+
+    // Evita fechar o menu ao clicar dentro dele
+    pane.kickMenu?.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    // Fecha ao clicar fora
+    document.addEventListener('click', () => {
+      pane.kickMenu?.classList.remove('open');
+    });
+  }
+
+  toggleKickBot(pane) {
+    if (pane.isKickBotActive) {
+      this.stopKickBot(pane, 'user_stopped');
+    } else {
+      this.startKickBot(pane);
+    }
+  }
+
+  startKickBot(pane) {
+    const config = {
+      message: pane.kickMsgInput?.value.trim() || 'gg',
+      waitBeforeSendSec: parseInt(pane.kickWaitInput?.value) || 60,
+      minIntervalMin: parseFloat(pane.kickMinInput?.value) || 10,
+      maxIntervalMin: parseFloat(pane.kickMaxInput?.value) || 12,
+      selector: '[data-testid="chat-input"]'
+    };
+
+    pane.isKickBotActive = true;
+    pane.kickBtnGroup?.classList.add('active');
+    pane.kickBotBtn?.setAttribute('title', `Kick Bot: Ativo ("${config.message}")`);
+    if (pane.kickStatusPill) {
+      pane.kickStatusPill.className = 'kick-status-pill active';
+      pane.kickStatusPill.textContent = 'Ativo';
+    }
+    if (pane.kickToggleBtn) {
+      pane.kickToggleBtn.className = 'kick-btn kick-btn-toggle active';
+      pane.kickToggleBtn.textContent = 'Pausar Bot';
+    }
+    if (pane.kickStatusText) {
+      pane.kickStatusText.textContent = `Ativado! Digitando "${config.message}" no chat...`;
+    }
+
+    if (this.isElectron && window.electronAPI?.startKickBot) {
+      window.electronAPI.startKickBot(pane.id, config);
+    }
+
+    this.showToast(`Kick Bot ativado na Guia ${pane.id} ("${config.message}")`);
+  }
+
+  stopKickBot(pane, reason = 'user_stopped') {
+    pane.isKickBotActive = false;
+    pane.kickBotState = { status: 'idle', nextRunAt: null, sendAt: null };
+    pane.kickBtnGroup?.classList.remove('active');
+    pane.kickBotBtn?.setAttribute('title', 'Kick Bot: Clique para ativar envio de "gg"');
+    if (pane.kickStatusPill) {
+      pane.kickStatusPill.className = 'kick-status-pill idle';
+      pane.kickStatusPill.textContent = 'Desativado';
+    }
+    if (pane.kickToggleBtn) {
+      pane.kickToggleBtn.className = 'kick-btn kick-btn-toggle';
+      pane.kickToggleBtn.textContent = 'Ativar Bot';
+    }
+    if (pane.kickCountdown) {
+      pane.kickCountdown.style.display = 'none';
+      pane.kickCountdown.textContent = '';
+    }
+    if (pane.kickStatusText) {
+      pane.kickStatusText.textContent = reason === 'navigated_away'
+        ? 'Bot pausado automaticamente pois saiu do Kick.'
+        : 'Bot pausado pelo usuário.';
+    }
+
+    if (this.isElectron && window.electronAPI?.stopKickBot) {
+      window.electronAPI.stopKickBot(pane.id);
+    }
+
+    if (reason === 'user_stopped') {
+      this.showToast(`Kick Bot desativado na Guia ${pane.id}`);
+    }
+  }
+
+  testKickBot(pane) {
+    const config = {
+      message: pane.kickMsgInput?.value.trim() || 'gg',
+      selector: '[data-testid="chat-input"]'
+    };
+
+    if (pane.kickStatusText) {
+      pane.kickStatusText.textContent = `[Teste] Digitando "${config.message}" no chat...`;
+    }
+    if (pane.kickCountdown) {
+      pane.kickCountdown.style.display = 'block';
+      pane.kickCountdown.textContent = 'Aguardando 3s e enviando Enter...';
+    }
+
+    if (this.isElectron && window.electronAPI?.testKickBot) {
+      window.electronAPI.testKickBot(pane.id, config);
+    }
+  }
+
+  handleKickBotStatus(data) {
+    const { paneId, status, message, error, time, nextRunAt, sendAt, waitSec, delayMinutes } = data;
+    const pane = this.panes.find(p => p.id === paneId);
+    if (!pane) return;
+
+    pane.kickBotState.status = status;
+
+    if (status === 'started' || status === 'typing_attempt') {
+      pane.isKickBotActive = true;
+      pane.kickBtnGroup?.classList.add('active');
+      if (pane.kickStatusPill) {
+        pane.kickStatusPill.className = 'kick-status-pill active';
+        pane.kickStatusPill.textContent = 'Digitando...';
+      }
+      if (pane.kickStatusText) pane.kickStatusText.textContent = message || 'Digitando texto no chat...';
+      if (pane.kickCountdown) pane.kickCountdown.style.display = 'none';
+    } else if (status === 'waiting_to_send') {
+      pane.kickBotState.sendAt = sendAt;
+      if (pane.kickStatusPill) {
+        pane.kickStatusPill.className = 'kick-status-pill active';
+        pane.kickStatusPill.textContent = 'Texto Visível';
+      }
+      if (pane.kickStatusText) pane.kickStatusText.textContent = 'Texto digitado no campo do chat.';
+      if (pane.kickCountdown) {
+        pane.kickCountdown.style.display = 'block';
+        pane.kickCountdown.textContent = `Enviando Enter em ${waitSec}s...`;
+      }
+    } else if (status === 'sent') {
+      pane.kickBotState.sendAt = null;
+      if (pane.kickStatusText) pane.kickStatusText.textContent = `Enviado com sucesso às ${time}!`;
+      if (pane.kickCountdown) pane.kickCountdown.textContent = 'Enviado! Calculando próximo intervalo...';
+      this.showToast(`Guia ${pane.id}: Mensagem enviada no Kick!`);
+    } else if (status === 'scheduled') {
+      pane.kickBotState.sendAt = null;
+      pane.kickBotState.nextRunAt = nextRunAt;
+      if (pane.kickStatusPill) {
+        pane.kickStatusPill.className = 'kick-status-pill active';
+        pane.kickStatusPill.textContent = 'Aguardando';
+      }
+      if (pane.kickStatusText) pane.kickStatusText.textContent = `Próximo envio em ~${delayMinutes} min (randômico)`;
+      if (pane.kickCountdown) pane.kickCountdown.style.display = 'block';
+    } else if (status === 'chat_not_found') {
+      if (pane.kickStatusText) pane.kickStatusText.textContent = '⚠️ ' + (message || 'Chat não encontrado. Tentando novamente...');
+    } else if (status === 'cancelled') {
+      pane.kickBotState.sendAt = null;
+      if (pane.kickStatusText) pane.kickStatusText.textContent = '⚠️ ' + message;
+    } else if (status === 'error') {
+      if (pane.kickStatusText) pane.kickStatusText.textContent = '❌ Erro: ' + (error || 'Desconhecido');
+    } else if (status === 'test_result') {
+      if (data.success) {
+        if (pane.kickStatusText) pane.kickStatusText.textContent = `✅ Teste concluído com sucesso às ${time}!`;
+        if (pane.kickCountdown) pane.kickCountdown.textContent = 'Enter enviado ao chat com sucesso.';
+        this.showToast(`Guia ${pane.id}: Teste Kick enviado com sucesso!`);
+      } else {
+        if (pane.kickStatusText) pane.kickStatusText.textContent = `❌ Falha no teste: ${error}`;
+        if (pane.kickCountdown) pane.kickCountdown.style.display = 'none';
+      }
+    } else if (status === 'stopped') {
+      this.stopKickBot(pane, data.reason);
+    }
+  }
+
+  updateKickBotCountdowns() {
+    const now = Date.now();
+    this.panes.forEach(pane => {
+      if (!pane.isKickBotActive) return;
+
+      if (pane.kickBotState.sendAt && pane.kickBotState.sendAt > now) {
+        const remainSec = Math.ceil((pane.kickBotState.sendAt - now) / 1000);
+        if (pane.kickCountdown) {
+          pane.kickCountdown.style.display = 'block';
+          pane.kickCountdown.textContent = `Enviando Enter em ${remainSec}s...`;
+        }
+        pane.kickBotBtn?.setAttribute('title', `Kick Bot: Enviando Enter em ${remainSec}s`);
+      } else if (pane.kickBotState.nextRunAt && pane.kickBotState.nextRunAt > now) {
+        const totalSec = Math.ceil((pane.kickBotState.nextRunAt - now) / 1000);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        const sPad = s < 10 ? '0' + s : s;
+        const timeStr = `${m}m ${sPad}s`;
+        if (pane.kickCountdown) {
+          pane.kickCountdown.style.display = 'block';
+          pane.kickCountdown.textContent = `Próximo envio em ${timeStr}`;
+        }
+        pane.kickBotBtn?.setAttribute('title', `Kick Bot: Próximo envio em ${timeStr}`);
+      }
+    });
   }
 
   applyTheme(themeName) {
@@ -1065,6 +1521,72 @@ class MultiGuiasApp {
       setTimeout(() => toast.remove(), 300);
     }, 2400);
   }
+  // ─── Modo Cinema: oculta todos os overlays, mostra apenas o vídeo ──────────
+
+  // CSS injetado na BrowserView para esconder tudo exceto o vídeo/canvas
+  static CLEAN_VIEW_CSS = `
+    /* Modo Cinema — Multi-Guias */
+    body > * {
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    video, canvas {
+      visibility: visible !important;
+      pointer-events: auto !important;
+      position: fixed !important;
+      top: 0 !important; left: 0 !important;
+      width: 100vw !important; height: 100vh !important;
+      z-index: 2147483647 !important;
+      object-fit: contain !important;
+      background: #000 !important;
+    }
+    /* Necessário para frameworks SPA (Nuxt/Vue/React) que envolhem tudo num root */
+    #__nuxt, #app, #root, body {
+      visibility: visible !important;
+      background: #000 !important;
+    }
+    /* Reesconde filhos do root que não sejam video/canvas */
+    #__nuxt > *:not(video):not(canvas),
+    #app > *:not(video):not(canvas),
+    #root > *:not(video):not(canvas) {
+      visibility: hidden !important;
+    }
+  `;
+
+  bindCleanViewEvents(pane) {
+    if (!pane.cleanViewBtn) return;
+    pane.cleanViewBtn.addEventListener('click', () => {
+      this.toggleCleanView(pane);
+    });
+  }
+
+  toggleCleanView(pane) {
+    if (!this.isElectron) return;
+    pane.isCleanViewActive = !pane.isCleanViewActive;
+    if (pane.isCleanViewActive) {
+      pane.cleanViewBtn?.classList.add('active');
+      pane.floatingCleanViewBtn?.classList.add('active');
+      window.electronAPI.injectCSS(pane.id, MultiGuiasApp.CLEAN_VIEW_CSS);
+      this.showToast(`🎬 Guia ${pane.id}: Modo Cinema ativado`);
+    } else {
+      pane.cleanViewBtn?.classList.remove('active');
+      pane.floatingCleanViewBtn?.classList.remove('active');
+      window.electronAPI.removeCSS(pane.id);
+      this.showToast(`👁 Guia ${pane.id}: Modo Cinema desativado`);
+    }
+  }
+
+  // Chamado automaticamente ao navegar — desativa sem toast
+  resetCleanView(pane) {
+    if (!pane.isCleanViewActive) return;
+    pane.isCleanViewActive = false;
+    pane.cleanViewBtn?.classList.remove('active');
+    pane.floatingCleanViewBtn?.classList.remove('active');
+    if (this.isElectron && window.electronAPI?.removeCSS) {
+      window.electronAPI.removeCSS(pane.id);
+    }
+  }
+
 }
 
 // Inicializa a aplicação ao carregar a página

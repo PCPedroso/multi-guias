@@ -220,27 +220,91 @@
             </div>
 
             <div class="pane-actions">
+              <!-- Kick.com Auto-Chat Emulator Bot -->
+              <div class="dropdown-wrapper kick-bot-wrapper" id="pane-1-kick-wrapper" style="display: none;">
+                <div class="kick-bot-btn-group" id="pane-1-kick-btn-group">
+                  <button class="pane-btn btn-kick-bot" id="pane-1-kick-bot" title="Kick Bot: Clique para ativar envio automático de 'gg'">
+                    <span class="kick-bot-icon">🎮</span>
+                    <span class="kick-bot-label">GG</span>
+                    <span class="kick-bot-status-dot"></span>
+                  </button>
+                  <button class="pane-btn btn-kick-gear" id="pane-1-kick-gear" title="Configurações do Kick Bot">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="kick-bot-menu" id="pane-1-kick-menu">
+                  <div class="kick-menu-header">
+                    <div class="kick-menu-title">
+                      <span class="kick-tag">KICK</span> Auto-Chat Bot
+                    </div>
+                    <span class="kick-status-pill idle" id="pane-1-kick-status-pill">Desativado</span>
+                  </div>
+                  <div class="kick-menu-body">
+                    <div class="kick-form-group">
+                      <label>Mensagem a enviar:</label>
+                      <input type="text" class="kick-input kick-msg-input" id="pane-1-kick-msg" value="gg" placeholder="Ex: gg" />
+                    </div>
+                    <div class="kick-form-row">
+                      <div class="kick-form-group">
+                        <label title="Tempo em que o texto fica digitado no campo antes de enviar Enter">Visível antes do envio:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-1-kick-wait" value="60" min="1" max="600" />
+                          <span>seg</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico mínimo entre envios">Mínimo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-1-kick-min" value="10" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico máximo entre envios">Máximo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-1-kick-max" value="12" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="kick-status-box" id="pane-1-kick-status-box">
+                      <div class="kick-status-text" id="pane-1-kick-status-text">Pronto. Ao ativar, envia na hora e repete entre 10 e 12 min de forma randômica.</div>
+                      <div class="kick-countdown" id="pane-1-kick-countdown" style="display: none;"></div>
+                    </div>
+                    <div class="kick-menu-actions">
+                      <button class="kick-btn kick-btn-toggle" id="pane-1-kick-toggle-btn">Ativar Bot</button>
+                      <button class="kick-btn kick-btn-test" id="pane-1-kick-test-btn" title="Digita no chat, espera 3s e envia Enter">Testar Envio</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="dropdown-wrapper">
                 <button class="pane-btn btn-presets" title="Sites Rápidos & Favoritos">⚡</button>
                 <div class="presets-menu"></div>
               </div>
+              <button class="pane-btn btn-zoom-toggle" id="pane-1-zoom-toggle" title="Zoom Individual: Segure o Botão Esquerdo e gire a rodinha do mouse (+5% / -5%)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button class="pane-zoom-badge" id="pane-1-zoom-badge" title="Zoom atual. Clique para restaurar 100%">100%</button>
               <button class="pane-btn btn-mute-pane" id="pane-1-mute" title="Silenciar Guia 1">
-                <svg class="icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                <svg class="icon-vol-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                <span class="audio-pulse-dot" title="Reproduzindo áudio"></span>
-              </button>
-              <button class="pane-btn btn-mute-pane" id="pane-2-mute" title="Silenciar Guia 2">
-                <svg class="icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                <svg class="icon-vol-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
-                <span class="audio-pulse-dot" title="Reproduzindo áudio"></span>
-              </button>
-              <button class="pane-btn btn-mute-pane" id="pane-3-mute" title="Silenciar Guia 3">
                 <svg class="icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                 <svg class="icon-vol-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
                 <span class="audio-pulse-dot" title="Reproduzindo áudio"></span>
               </button>
               <button class="pane-btn btn-popout" title="Abrir em nova janela do navegador">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </button>
+              <button class="pane-btn btn-clean-view" id="pane-1-clean-view" title="Modo Cinema: Ocultar overlays e mostrar apenas o vídeo">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg>
               </button>
               <button class="pane-btn btn-maximize-pane" title="Maximizar esta guia (Foco temporário)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
@@ -249,11 +313,28 @@
           </div>
 
           <div class="pane-content-wrapper">
-            <button class="pane-floating-reload" id="pane-1-floating-reload" title="Recarregar esta guia">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-            </button>
+            <!-- Barra flutuante centralizada (visível em Full Screen / Zen Mode) -->
+            <div class="pane-floating-bar" id="pane-1-floating-bar">
+              <button class="pane-floating-reload pane-floating-btn" id="pane-1-floating-reload" title="Recarregar esta guia">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                </svg>
+              </button>
+              <div class="pane-floating-divider"></div>
+              <!-- Modo Cinema -->
+              <button class="pane-floating-btn pane-floating-clean-view" id="pane-1-floating-clean-view" title="Modo Cinema: Ocultar overlays">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg>
+              </button>
+              <!-- Mudo -->
+              <button class="pane-floating-btn pane-floating-mute" id="pane-1-floating-mute" title="Silenciar / Reativar áudio">
+                <svg class="icon-vol-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg class="icon-vol-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+              <!-- Zoom Reset -->
+              <button class="pane-floating-btn pane-floating-zoom-reset" id="pane-1-floating-zoom" title="Restaurar zoom (100%)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              </button>
+            </div>
             <div class="pane-progress-bar"></div>
             <div class="pane-speed-dial" id="pane-1-speed-dial"></div>
             <iframe class="pane-iframe" id="pane-1-iframe" name="pane-frame-1" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-downloads" allow="camera; microphone; display-capture; fullscreen; geolocation; autoplay; encrypted-media"></iframe>
@@ -290,21 +371,110 @@
             </div>
 
             <div class="pane-actions">
+              <!-- Kick.com Auto-Chat Emulator Bot -->
+              <div class="dropdown-wrapper kick-bot-wrapper" id="pane-2-kick-wrapper" style="display: none;">
+                <div class="kick-bot-btn-group" id="pane-2-kick-btn-group">
+                  <button class="pane-btn btn-kick-bot" id="pane-2-kick-bot" title="Kick Bot: Clique para ativar envio automático de 'gg'">
+                    <span class="kick-bot-icon">🎮</span>
+                    <span class="kick-bot-label">GG</span>
+                    <span class="kick-bot-status-dot"></span>
+                  </button>
+                  <button class="pane-btn btn-kick-gear" id="pane-2-kick-gear" title="Configurações do Kick Bot">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="kick-bot-menu" id="pane-2-kick-menu">
+                  <div class="kick-menu-header">
+                    <div class="kick-menu-title">
+                      <span class="kick-tag">KICK</span> Auto-Chat Bot
+                    </div>
+                    <span class="kick-status-pill idle" id="pane-2-kick-status-pill">Desativado</span>
+                  </div>
+                  <div class="kick-menu-body">
+                    <div class="kick-form-group">
+                      <label>Mensagem a enviar:</label>
+                      <input type="text" class="kick-input kick-msg-input" id="pane-2-kick-msg" value="gg" placeholder="Ex: gg" />
+                    </div>
+                    <div class="kick-form-row">
+                      <div class="kick-form-group">
+                        <label title="Tempo em que o texto fica digitado no campo antes de enviar Enter">Visível antes do envio:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-2-kick-wait" value="60" min="1" max="600" />
+                          <span>seg</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico mínimo entre envios">Mínimo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-2-kick-min" value="10" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico máximo entre envios">Máximo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-2-kick-max" value="12" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="kick-status-box" id="pane-2-kick-status-box">
+                      <div class="kick-status-text" id="pane-2-kick-status-text">Pronto. Ao ativar, envia na hora e repete entre 10 e 12 min de forma randômica.</div>
+                      <div class="kick-countdown" id="pane-2-kick-countdown" style="display: none;"></div>
+                    </div>
+                    <div class="kick-menu-actions">
+                      <button class="kick-btn kick-btn-toggle" id="pane-2-kick-toggle-btn">Ativar Bot</button>
+                      <button class="kick-btn kick-btn-test" id="pane-2-kick-test-btn" title="Digita no chat, espera 3s e envia Enter">Testar Envio</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="dropdown-wrapper">
                 <button class="pane-btn btn-presets" title="Sites Rápidos">⚡</button>
                 <div class="presets-menu"></div>
               </div>
+              <button class="pane-btn btn-zoom-toggle" id="pane-2-zoom-toggle" title="Zoom Individual: Segure o Botão Esquerdo e gire a rodinha do mouse (+5% / -5%)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button class="pane-zoom-badge" id="pane-2-zoom-badge" title="Zoom atual. Clique para restaurar 100%">100%</button>
+              <button class="pane-btn btn-mute-pane" id="pane-2-mute" title="Silenciar Guia 2">
+                <svg class="icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg class="icon-vol-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                <span class="audio-pulse-dot" title="Reproduzindo áudio"></span>
+              </button>
               <button class="pane-btn btn-popout" title="Abrir em nova janela"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+              <button class="pane-btn btn-clean-view" id="pane-2-clean-view" title="Modo Cinema: Ocultar overlays e mostrar apenas o vídeo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg></button>
               <button class="pane-btn btn-maximize-pane" title="Maximizar esta guia"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
 
           <div class="pane-content-wrapper">
-            <button class="pane-floating-reload" id="pane-2-floating-reload" title="Recarregar esta guia">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-            </button>
+            <!-- Barra flutuante centralizada (visível em Full Screen / Zen Mode) -->
+            <div class="pane-floating-bar" id="pane-2-floating-bar">
+              <button class="pane-floating-reload pane-floating-btn" id="pane-2-floating-reload" title="Recarregar esta guia">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              </button>
+              <div class="pane-floating-divider"></div>
+              <button class="pane-floating-btn pane-floating-clean-view" id="pane-2-floating-clean-view" title="Modo Cinema: Ocultar overlays">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg>
+              </button>
+              <button class="pane-floating-btn pane-floating-mute" id="pane-2-floating-mute" title="Silenciar / Reativar áudio">
+                <svg class="icon-vol-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg class="icon-vol-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+              <button class="pane-floating-btn pane-floating-zoom-reset" id="pane-2-floating-zoom" title="Restaurar zoom (100%)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              </button>
+            </div>
             <div class="pane-progress-bar"></div>
             <div class="pane-speed-dial" id="pane-2-speed-dial"></div>
             <iframe class="pane-iframe" id="pane-2-iframe" name="pane-frame-2" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-downloads" allow="camera; microphone; display-capture; fullscreen; geolocation; autoplay; encrypted-media"></iframe>
@@ -341,21 +511,110 @@
             </div>
 
             <div class="pane-actions">
+              <!-- Kick.com Auto-Chat Emulator Bot -->
+              <div class="dropdown-wrapper kick-bot-wrapper" id="pane-3-kick-wrapper" style="display: none;">
+                <div class="kick-bot-btn-group" id="pane-3-kick-btn-group">
+                  <button class="pane-btn btn-kick-bot" id="pane-3-kick-bot" title="Kick Bot: Clique para ativar envio automático de 'gg'">
+                    <span class="kick-bot-icon">🎮</span>
+                    <span class="kick-bot-label">GG</span>
+                    <span class="kick-bot-status-dot"></span>
+                  </button>
+                  <button class="pane-btn btn-kick-gear" id="pane-3-kick-gear" title="Configurações do Kick Bot">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <div class="kick-bot-menu" id="pane-3-kick-menu">
+                  <div class="kick-menu-header">
+                    <div class="kick-menu-title">
+                      <span class="kick-tag">KICK</span> Auto-Chat Bot
+                    </div>
+                    <span class="kick-status-pill idle" id="pane-3-kick-status-pill">Desativado</span>
+                  </div>
+                  <div class="kick-menu-body">
+                    <div class="kick-form-group">
+                      <label>Mensagem a enviar:</label>
+                      <input type="text" class="kick-input kick-msg-input" id="pane-3-kick-msg" value="gg" placeholder="Ex: gg" />
+                    </div>
+                    <div class="kick-form-row">
+                      <div class="kick-form-group">
+                        <label title="Tempo em que o texto fica digitado no campo antes de enviar Enter">Visível antes do envio:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-3-kick-wait" value="60" min="1" max="600" />
+                          <span>seg</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico mínimo entre envios">Mínimo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-3-kick-min" value="10" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                      <div class="kick-form-group">
+                        <label title="Intervalo randômico máximo entre envios">Máximo:</label>
+                        <div class="kick-input-suffix">
+                          <input type="number" class="kick-input" id="pane-3-kick-max" value="12" min="1" max="180" />
+                          <span>min</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="kick-status-box" id="pane-3-kick-status-box">
+                      <div class="kick-status-text" id="pane-3-kick-status-text">Pronto. Ao ativar, envia na hora e repete entre 10 e 12 min de forma randômica.</div>
+                      <div class="kick-countdown" id="pane-3-kick-countdown" style="display: none;"></div>
+                    </div>
+                    <div class="kick-menu-actions">
+                      <button class="kick-btn kick-btn-toggle" id="pane-3-kick-toggle-btn">Ativar Bot</button>
+                      <button class="kick-btn kick-btn-test" id="pane-3-kick-test-btn" title="Digita no chat, espera 3s e envia Enter">Testar Envio</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <div class="dropdown-wrapper">
                 <button class="pane-btn btn-presets" title="Sites Rápidos">⚡</button>
                 <div class="presets-menu"></div>
               </div>
+              <button class="pane-btn btn-zoom-toggle" id="pane-3-zoom-toggle" title="Zoom Individual: Segure o Botão Esquerdo e gire a rodinha do mouse (+5% / -5%)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  <line x1="11" y1="8" x2="11" y2="14"/>
+                  <line x1="8" y1="11" x2="14" y2="11"/>
+                </svg>
+              </button>
+              <button class="pane-zoom-badge" id="pane-3-zoom-badge" title="Zoom atual. Clique para restaurar 100%">100%</button>
+              <button class="pane-btn btn-mute-pane" id="pane-3-mute" title="Silenciar Guia 3">
+                <svg class="icon-vol-on" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg class="icon-vol-off" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                <span class="audio-pulse-dot" title="Reproduzindo áudio"></span>
+              </button>
               <button class="pane-btn btn-popout" title="Abrir em nova janela"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+              <button class="pane-btn btn-clean-view" id="pane-3-clean-view" title="Modo Cinema: Ocultar overlays e mostrar apenas o vídeo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg></button>
               <button class="pane-btn btn-maximize-pane" title="Maximizar esta guia"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
             </div>
           </div>
 
           <div class="pane-content-wrapper">
-            <button class="pane-floating-reload" id="pane-3-floating-reload" title="Recarregar esta guia">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-              </svg>
-            </button>
+            <!-- Barra flutuante centralizada (visível em Full Screen / Zen Mode) -->
+            <div class="pane-floating-bar" id="pane-3-floating-bar">
+              <button class="pane-floating-reload pane-floating-btn" id="pane-3-floating-reload" title="Recarregar esta guia">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              </button>
+              <div class="pane-floating-divider"></div>
+              <button class="pane-floating-btn pane-floating-clean-view" id="pane-3-floating-clean-view" title="Modo Cinema: Ocultar overlays">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23" class="clean-view-slash"/></svg>
+              </button>
+              <button class="pane-floating-btn pane-floating-mute" id="pane-3-floating-mute" title="Silenciar / Reativar áudio">
+                <svg class="icon-vol-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <svg class="icon-vol-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+              <button class="pane-floating-btn pane-floating-zoom-reset" id="pane-3-floating-zoom" title="Restaurar zoom (100%)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+              </button>
+            </div>
             <div class="pane-progress-bar"></div>
             <div class="pane-speed-dial" id="pane-3-speed-dial"></div>
             <iframe class="pane-iframe" id="pane-3-iframe" name="pane-frame-3" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-presentation allow-downloads" allow="camera; microphone; display-capture; fullscreen; geolocation; autoplay; encrypted-media"></iframe>

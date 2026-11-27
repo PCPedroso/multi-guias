@@ -640,6 +640,41 @@ html, body {
   transform: scale(0.95);
 }
 
+.pane-btn.btn-zoom-toggle.active {
+  background: rgba(56, 189, 248, 0.22);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+}
+
+.pane-zoom-badge {
+  display: none;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  line-height: 1.2;
+}
+
+.pane-zoom-badge.visible {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pane-zoom-badge:hover {
+  background: rgba(56, 189, 248, 0.3);
+  transform: scale(1.06);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
 /* Omnibox / URL Search Bar */
 .pane-omnibox {
   flex: 1;
@@ -810,65 +845,138 @@ html, body {
   100% { width: 85%; }
 }
 
-/* Floating Reload Button (Visible in Full Screen / Zen Mode F10) */
-.pane-floating-reload {
-  display: none !important;
+/* ═══════════════════════════════════════════════════════════════════════════
+   BARRA FLUTUANTE CENTRALIZADA (Full Screen / Zen Mode)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Container invisível por padrão — aparece apenas em fullscreen/zen */
+.pane-floating-bar {
+  display: none;
   position: absolute;
-  top: 16px;
-  right: 18px;
-  left: auto;
-  transform: none;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(10, 18, 36, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Garante centralização mesmo em panes estreitas */
+  white-space: nowrap;
+}
+
+/* Exibe em fullscreen e zen mode */
+body.is-zen-mode .pane-floating-bar,
+:fullscreen .pane-floating-bar {
+  display: flex;
+  pointer-events: auto;
+}
+
+/* Aparece ao hover no pane */
+body.is-zen-mode .browser-pane:hover .pane-floating-bar,
+:fullscreen .browser-pane:hover .pane-floating-bar {
+  opacity: 1;
+}
+
+/* Botões individuais da barra */
+.pane-floating-btn {
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.75);
   cursor: pointer;
-  z-index: 10000;
-  opacity: 0.4;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
 }
 
-/* Exibição em modo Full Screen / Modo Imersivo */
-body.is-zen-mode .pane-floating-reload,
-:fullscreen .pane-floating-reload {
-  display: flex !important;
+.pane-floating-btn:hover {
+  color: var(--accent-cyan, #38bdf8);
+  background: rgba(56, 189, 248, 0.12);
+  transform: scale(1.12);
 }
 
-body.is-zen-mode .browser-pane:hover .pane-floating-reload,
-:fullscreen .browser-pane:hover .pane-floating-reload {
-  opacity: 0.75;
-  background: rgba(15, 23, 42, 0.7);
-  border-color: rgba(56, 189, 248, 0.4);
+.pane-floating-btn:active {
+  transform: scale(0.95);
 }
 
-body.is-zen-mode .pane-floating-reload:hover,
-:fullscreen .pane-floating-reload:hover {
-  opacity: 1 !important;
-  transform: scale(1.15) !important;
-  background: rgba(15, 23, 42, 0.95) !important;
-  border-color: var(--accent-cyan) !important;
-  color: var(--accent-cyan) !important;
-  box-shadow: 0 0 20px var(--accent-glow), 0 4px 24px rgba(0, 0, 0, 0.6);
+/* Separador vertical */
+.pane-floating-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 4px;
+  flex-shrink: 0;
 }
 
-.pane-floating-reload:active svg {
-  transform: rotate(180deg);
+/* Estado ativo no botão Modo Cinema */
+.pane-floating-btn.pane-floating-clean-view.active {
+  color: var(--accent-cyan, #38bdf8);
+  background: rgba(56, 189, 248, 0.15);
 }
 
+.pane-floating-btn.pane-floating-clean-view.active .clean-view-slash {
+  display: none;
+}
+
+/* Estado ativo no botão mute */
+.pane-floating-btn.pane-floating-mute.muted {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+}
+
+/* Spin do reload */
 .pane-floating-reload.spinning svg {
   animation: spinReload 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Mantém compatibilidade: botão avulso antigo não existe mais; garantir que nada quebre */
+.pane-floating-reload {
+  /* Resetar posicionamento absoluto legado quando dentro da barra */
+  position: static;
+  top: unset;
+  right: unset;
+  transform: none;
+  width: 36px;
+  height: 36px;
+  opacity: 1;
+  backdrop-filter: none;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+}
+
+/* Fora da barra (caso não haja barra — legado), o reload se posiciona no canto */
+.pane-content-wrapper > .pane-floating-reload {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: none;
+  opacity: 0.4;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
 @keyframes spinReload {
   from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  to   { transform: rotate(360deg); }
 }
 
 webview,
@@ -1657,4 +1765,334 @@ body.is-zen-mode .zen-exit-pill.visible-temporarily {
     opacity: 0.6;
     box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
   }
+}
+
+/* ==========================================================================
+   Kick.com Auto-Chat Emulator Bot Styles
+   ========================================================================== */
+
+.kick-bot-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.kick-bot-btn-group {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(83, 252, 24, 0.08);
+  border: 1px solid rgba(83, 252, 24, 0.35);
+  border-radius: var(--radius-sm);
+  padding: 1px 2px;
+  gap: 2px;
+  transition: all var(--transition-fast);
+}
+
+.kick-bot-btn-group:hover {
+  background: rgba(83, 252, 24, 0.16);
+  border-color: #53fc18;
+}
+
+.kick-bot-btn-group.active {
+  background: rgba(83, 252, 24, 0.22);
+  border-color: #53fc18;
+  box-shadow: 0 0 10px rgba(83, 252, 24, 0.45);
+}
+
+.btn-kick-bot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #53fc18;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+  line-height: 1;
+}
+
+.kick-bot-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.kick-bot-label {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #53fc18;
+}
+
+.kick-bot-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #64748b;
+  display: inline-block;
+  transition: all var(--transition-fast);
+}
+
+.kick-bot-btn-group.active .kick-bot-status-dot {
+  background: #53fc18;
+  box-shadow: 0 0 8px #53fc18;
+  animation: kick-dot-pulse 1.4s infinite;
+}
+
+@keyframes kick-dot-pulse {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  50% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(0.85); opacity: 0.6; }
+}
+
+.btn-kick-gear {
+  padding: 3px 4px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast);
+}
+
+.btn-kick-gear:hover {
+  color: #53fc18;
+}
+
+.kick-bot-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 320px;
+  background: #0d121f;
+  border: 1px solid rgba(83, 252, 24, 0.4);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+  padding: 12px;
+  display: none;
+  z-index: 220;
+  backdrop-filter: var(--glass-blur);
+}
+
+.kick-bot-menu.open {
+  display: block;
+  animation: fadeInDown 0.15s ease-out;
+}
+
+.kick-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.kick-menu-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kick-tag {
+  background: #53fc18;
+  color: #000;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.kick-status-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.kick-status-pill.idle {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.kick-status-pill.active {
+  background: rgba(83, 252, 24, 0.2);
+  color: #53fc18;
+  border: 1px solid rgba(83, 252, 24, 0.5);
+  box-shadow: 0 0 8px rgba(83, 252, 24, 0.3);
+}
+
+.kick-menu-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kick-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kick-form-group label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.kick-form-row {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 6px;
+}
+
+.kick-input {
+  background: rgba(10, 13, 20, 0.85);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  color: #f8fafc;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+
+.kick-input:focus {
+  border-color: #53fc18;
+  box-shadow: 0 0 8px rgba(83, 252, 24, 0.25);
+}
+
+.kick-input-suffix {
+  display: flex;
+  align-items: center;
+  background: rgba(10, 13, 20, 0.85);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding-right: 6px;
+}
+
+.kick-input-suffix .kick-input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  padding: 6px 4px 6px 8px;
+}
+
+.kick-input-suffix span {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.kick-status-box {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kick-countdown {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #53fc18;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+.kick-menu-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.kick-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+  border: none;
+}
+
+.kick-btn-toggle {
+  background: #53fc18;
+  color: #000;
+}
+
+.kick-btn-toggle:hover {
+  background: #46e012;
+  box-shadow: 0 0 12px rgba(83, 252, 24, 0.4);
+}
+
+.kick-btn-toggle.active {
+  background: rgba(244, 63, 94, 0.25);
+  color: #f43f5e;
+  border: 1px solid rgba(244, 63, 94, 0.5);
+}
+
+.kick-btn-toggle.active:hover {
+  background: rgba(244, 63, 94, 0.35);
+}
+
+.kick-btn-test {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.kick-btn-test:hover {
+  background: var(--bg-surface-active);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODO CINEMA (Clean View) — Oculta overlays, mostra só o vídeo
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.btn-clean-view {
+  color: var(--text-secondary);
+  position: relative;
+}
+
+/* Linha de "olho cortado" — visível quando modo está DESLIGADO (padrão) */
+.btn-clean-view .clean-view-slash {
+  display: block;
+}
+
+/* Quando ativo: ícone em ciano, sem a linha de corte */
+.btn-clean-view.active {
+  color: var(--accent-cyan, #38bdf8);
+  background: rgba(56, 189, 248, 0.12);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+}
+
+.btn-clean-view.active .clean-view-slash {
+  display: none;
+}
+
+.btn-clean-view:hover {
+  color: var(--accent-cyan, #38bdf8);
 }

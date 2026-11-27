@@ -16,5 +16,15 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onLoadingChanged: (callback) => ipcRenderer.on('pane-loading-changed', (e, data) => callback(data)),
   setMuted: (paneId, muted) => ipcRenderer.send('pane-set-muted', { paneId, muted }),
   setGlobalMute: (muted) => ipcRenderer.send('global-set-muted', { muted }),
-  onAudioStateChanged: (callback) => ipcRenderer.on('pane-audio-state-changed', (e, data) => callback(data))
+  onAudioStateChanged: (callback) => ipcRenderer.on('pane-audio-state-changed', (e, data) => callback(data)),
+  setZoomMode: (paneId, active) => ipcRenderer.send('pane-set-zoom-mode', { paneId, active }),
+  adjustZoom: (paneId, direction) => ipcRenderer.send('pane-adjust-zoom', { paneId, direction }),
+  resetZoom: (paneId) => ipcRenderer.send('pane-reset-zoom', { paneId }),
+  onZoomChanged: (callback) => ipcRenderer.on('pane-zoom-changed', (e, data) => callback(data)),
+  startKickBot: (paneId, config) => ipcRenderer.send('kick-bot-start', { paneId, config }),
+  stopKickBot: (paneId) => ipcRenderer.send('kick-bot-stop', { paneId }),
+  testKickBot: (paneId, config) => ipcRenderer.send('kick-bot-test', { paneId, config }),
+  onKickBotStatus: (callback) => ipcRenderer.on('kick-bot-status', (e, data) => callback(data)),
+  injectCSS: (paneId, css) => ipcRenderer.send('pane-inject-css', { paneId, css }),
+  removeCSS: (paneId) => ipcRenderer.send('pane-remove-css', { paneId })
 });

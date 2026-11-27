@@ -4,7 +4,8 @@ import { DEFAULT_WORKSPACES } from './presets.js';
 const STORAGE_KEYS = {
   CURRENT_STATE: 'multi_guias_current_state_v1',
   SAVED_WORKSPACES: 'multi_guias_workspaces_v1',
-  SETTINGS: 'multi_guias_settings_v1'
+  SETTINGS: 'multi_guias_settings_v1',
+  KICK_BOT: 'multi_guias_kick_bot_settings_v1'
 };
 
 export const Storage = {
@@ -90,6 +91,30 @@ export const Storage = {
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
     } catch (e) {
       console.warn('Erro ao salvar configurações:', e);
+    }
+  },
+
+  // Configurações do Kick Bot Emulator
+  getKickBotSettings() {
+    try {
+      const data = localStorage.getItem(STORAGE_KEYS.KICK_BOT);
+      if (data) return JSON.parse(data);
+    } catch (e) {
+      console.warn('Erro ao carregar configurações do Kick Bot:', e);
+    }
+    return {
+      message: 'GGzada',
+      waitBeforeSendSec: 5,
+      minIntervalMin: 10,
+      maxIntervalMin: 13
+    };
+  },
+
+  saveKickBotSettings(settings) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.KICK_BOT, JSON.stringify(settings));
+    } catch (e) {
+      console.warn('Erro ao salvar configurações do Kick Bot:', e);
     }
   }
 };
